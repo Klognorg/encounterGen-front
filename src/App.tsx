@@ -6,11 +6,11 @@ import { Outlet } from 'react-router'
  * the matched child route renders in place of <Outlet />.
  */
 function App() {
-  return (
-    <Container maxWidth="sm" sx={{ py: 6 }}>
-      <Outlet />
-    </Container>
-  )
+    return (
+        <Container maxWidth="sm" sx={{ py: 6 }}>
+            <Outlet />
+        </Container>
+    )
 }
 
 export default App

@@ -15,23 +15,23 @@ import App from './App.tsx'
 import Home from './components/Home/Home.tsx'
 
 const router = createBrowserRouter([
-  {
-    path: '/',
-    Component: App,
-    children: [
-      { index: true, Component: Home },
-      // Add future pages here, e.g. { path: 'encounters', Component: Encounters }
-    ],
-  },
+    {
+        path: '/',
+        Component: App,
+        children: [
+            { index: true, Component: Home },
+            // Add future pages here, e.g. { path: 'encounters', Component: Encounters }
+        ],
+    },
 ])
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Provider store={store}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <RouterProvider router={router} />
-      </ThemeProvider>
-    </Provider>
-  </StrictMode>,
+    <StrictMode>
+        <Provider store={store}>
+            <ThemeProvider theme={theme}>
+                <CssBaseline />
+                <RouterProvider router={router} />
+            </ThemeProvider>
+        </Provider>
+    </StrictMode>,
 )

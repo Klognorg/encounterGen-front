@@ -2,9 +2,9 @@ import { configureStore } from '@reduxjs/toolkit'
 import monstersReducer from './slices/monstersSlice'
 
 export const store = configureStore({
-  reducer: {
-    monsters: monstersReducer,
-  },
+    reducer: {
+        monsters: monstersReducer,
+    },
 })
 
 export type AppStore = typeof store
