@@ -13,6 +13,8 @@ import { store } from './store'
 import { theme } from './theme'
 import App from './App.tsx'
 import Home from './components/Home/Home.tsx'
+import EncounterCreate from './components/EncounterCreate/EncounterCreate.tsx'
+import EncounterPage from './components/EncounterPage/EncounterPage.tsx'
 
 const router = createBrowserRouter([
     {
@@ -20,7 +22,8 @@ const router = createBrowserRouter([
         Component: App,
         children: [
             { index: true, Component: Home },
-            // Add future pages here, e.g. { path: 'encounters', Component: Encounters }
+            { path: 'encounters/new', Component: EncounterCreate },
+            { path: 'encounters/:id', Component: EncounterPage },
         ],
     },
 ])

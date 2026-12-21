@@ -224,7 +224,7 @@ export interface LegendaryActions {
 // ---------------------------------------------------------------------------
 
 export interface Monster {
-    id: string
+    id: number
     name: string
 
     // Header
@@ -280,7 +280,7 @@ export interface Monster {
 export type EncounterDifficulty = 'Low' | 'Moderate' | 'High'
 
 export interface Encounter {
-    id: string
+    id: number
     title: string
     difficulty: EncounterDifficulty
     /** Creatures in the encounter; a monster appears once per creature (three goblins = three entries). */

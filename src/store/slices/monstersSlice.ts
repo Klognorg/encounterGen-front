@@ -10,14 +10,14 @@ import type { Monster } from '../../types'
  */
 
 export interface MonstersState {
-    byId: Record<string, Monster>
-    allIds: string[]
-    selectedId: string | null
+    byId: Record<number, Monster>
+    allIds: number[]
+    selectedId: number | null
 }
 
-const sampleMonsters: Monster[] = [
+export const sampleMonsters: Monster[] = [
     {
-        id: 'goblin-warrior',
+        id: 1,
         name: 'Goblin Warrior',
         size: ['Small'],
         type: 'Fey',
@@ -55,7 +55,7 @@ const sampleMonsters: Monster[] = [
         ],
     },
     {
-        id: 'skeleton',
+        id: 2,
         name: 'Skeleton',
         size: ['Medium'],
         type: 'Undead',
@@ -86,7 +86,7 @@ const sampleMonsters: Monster[] = [
         ],
     },
     {
-        id: 'bugbear-warrior',
+        id: 3,
         name: 'Bugbear Warrior',
         size: ['Medium'],
         type: 'Fey',
@@ -125,7 +125,7 @@ const sampleMonsters: Monster[] = [
         ],
     },
     {
-        id: 'ogre',
+        id: 4,
         name: 'Ogre',
         size: ['Large'],
         type: 'Giant',
@@ -155,7 +155,7 @@ const sampleMonsters: Monster[] = [
         ],
     },
     {
-        id: 'owlbear',
+        id: 5,
         name: 'Owlbear',
         size: ['Large'],
         type: 'Monstrosity',
@@ -184,7 +184,7 @@ const sampleMonsters: Monster[] = [
         ],
     },
     {
-        id: 'young-red-dragon',
+        id: 6,
         name: 'Young Red Dragon',
         size: ['Large'],
         type: 'Dragon',
@@ -232,7 +232,7 @@ const monstersSlice = createSlice({
     name: 'monsters',
     initialState,
     reducers: {
-        monsterSelected(state, action: PayloadAction<string | null>) {
+        monsterSelected(state, action: PayloadAction<number | null>) {
             const id = action.payload
             state.selectedId = id !== null && id in state.byId ? id : null
         },
@@ -243,9 +243,9 @@ const monstersSlice = createSlice({
             [(state: MonstersState) => state.allIds, (state: MonstersState) => state.byId],
             (ids, byId) => ids.map((id) => byId[id]),
         ),
-        selectMonsterById: (state, id: string): Monster | undefined => state.byId[id],
+        selectMonsterById: (state, id: number): Monster | undefined => state.byId[id],
         selectSelectedMonster: (state): Monster | null =>
-            state.selectedId ? (state.byId[state.selectedId] ?? null) : null,
+            state.selectedId !== null ? (state.byId[state.selectedId] ?? null) : null,
     },
 })
 

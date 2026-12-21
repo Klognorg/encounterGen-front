@@ -53,6 +53,7 @@ Monster stats must come from the SRD 5.2 (CC BY 4.0), whose attribution comment 
 
 - use MUI components, not plain HTML elements
 - Use theme spacing numbers for margin/padding (p: 2) and theme typography variants for text. For explicit sizes use rem or % strings (width: '20rem'), never bare numbers or px.
+- Entity ids are numeric (`id: number`), mirroring the eventual backend's integer primary keys; never use string slugs as ids. Normalized slices key by number (`byId: Record<number, T>`, `allIds: number[]`). Route params arrive as strings, so convert them with `Number(...)` before looking anything up.
 
 ## Overall Vision for the App
 
