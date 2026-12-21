@@ -1,9 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit'
+import encountersReducer from './slices/encountersSlice'
 import monstersReducer from './slices/monstersSlice'
 
 export const store = configureStore({
     reducer: {
         monsters: monstersReducer,
+        encounters: encountersReducer,
     },
 })
 
