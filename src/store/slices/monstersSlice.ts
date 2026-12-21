@@ -1,5 +1,6 @@
 import { createSelector, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
+import type { Monster } from '../../types'
 
 /*
  * Sample stat blocks modeled on the 2024 (5.5e) stat block layout.
@@ -7,45 +8,6 @@ import type { PayloadAction } from '@reduxjs/toolkit'
  * Wizards of the Coast LLC, licensed under CC BY 4.0:
  * https://creativecommons.org/licenses/by/4.0/legalcode
  */
-
-export type Size = 'Tiny' | 'Small' | 'Medium' | 'Large' | 'Huge' | 'Gargantuan'
-
-export type AbilityName = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha'
-
-export type AbilityScores = Record<AbilityName, number>
-
-export interface Speed {
-    walk: number
-    burrow?: number
-    climb?: number
-    fly?: number
-    swim?: number
-}
-
-export interface MonsterAction {
-    name: string
-    description: string
-}
-
-export interface Monster {
-    id: string
-    name: string
-    size: Size
-    type: string
-    alignment: string
-    armorClass: number
-    hitPoints: { average: number; formula: string }
-    speed: Speed
-    initiative: number
-    abilities: AbilityScores
-    challengeRating: string
-    xp: number
-    proficiencyBonus: number
-    senses: string
-    languages: string
-    traits: MonsterAction[]
-    actions: MonsterAction[]
-}
 
 export interface MonstersState {
     byId: Record<string, Monster>
@@ -57,20 +19,22 @@ const sampleMonsters: Monster[] = [
     {
         id: 'goblin-warrior',
         name: 'Goblin Warrior',
-        size: 'Small',
-        type: 'Fey (Goblinoid)',
+        size: ['Small'],
+        type: 'Fey',
+        tags: ['Goblinoid'],
         alignment: 'Chaotic Neutral',
         armorClass: 15,
         hitPoints: { average: 10, formula: '3d6' },
         speed: { walk: 30 },
         initiative: 2,
         abilities: { str: 8, dex: 15, con: 10, int: 10, wis: 8, cha: 8 },
+        skills: { Stealth: 6 },
+        gear: ['Leather Armor', 'Scimitar', 'Shield', 'Shortbow'],
+        senses: { darkvision: 60, passivePerception: 9 },
+        languages: { spoken: ['Common', 'Goblin'] },
         challengeRating: '1/4',
         xp: 50,
         proficiencyBonus: 2,
-        senses: 'Darkvision 60 ft., Passive Perception 9',
-        languages: 'Common, Goblin',
-        traits: [],
         actions: [
             {
                 name: 'Scimitar',
@@ -80,14 +44,20 @@ const sampleMonsters: Monster[] = [
             {
                 name: 'Shortbow',
                 description:
-                    'Ranged Attack Roll: +4, range 80/320 ft. Hit: 5 (1d6 + 2) Piercing damage.',
+                    'Ranged Attack Roll: +4, range 80/320 ft. Hit: 5 (1d6 + 2) Piercing damage, plus 2 (1d4) Piercing damage if the attack roll had Advantage.',
+            },
+        ],
+        bonusActions: [
+            {
+                name: 'Nimble Escape',
+                description: 'The goblin takes the Disengage or Hide action.',
             },
         ],
     },
     {
         id: 'skeleton',
         name: 'Skeleton',
-        size: 'Medium',
+        size: ['Medium'],
         type: 'Undead',
         alignment: 'Lawful Evil',
         armorClass: 14,
@@ -95,12 +65,14 @@ const sampleMonsters: Monster[] = [
         speed: { walk: 30 },
         initiative: 3,
         abilities: { str: 10, dex: 16, con: 15, int: 6, wis: 8, cha: 5 },
+        vulnerabilities: ['Bludgeoning'],
+        immunities: { damage: ['Poison'], conditions: ['Exhaustion', 'Poisoned'] },
+        gear: ['Shortbow', 'Shortsword'],
+        senses: { darkvision: 60, passivePerception: 9 },
+        languages: { spoken: ["Understands Common plus one other language but can't speak"] },
         challengeRating: '1/4',
         xp: 50,
         proficiencyBonus: 2,
-        senses: 'Darkvision 60 ft., Passive Perception 9',
-        languages: "Understands the languages it knew in life but can't speak",
-        traits: [],
         actions: [
             {
                 name: 'Shortsword',
@@ -116,19 +88,22 @@ const sampleMonsters: Monster[] = [
     {
         id: 'bugbear-warrior',
         name: 'Bugbear Warrior',
-        size: 'Medium',
-        type: 'Fey (Goblinoid)',
+        size: ['Medium'],
+        type: 'Fey',
+        tags: ['Goblinoid'],
         alignment: 'Chaotic Evil',
         armorClass: 14,
         hitPoints: { average: 33, formula: '6d8 + 6' },
         speed: { walk: 30 },
         initiative: 2,
         abilities: { str: 15, dex: 14, con: 13, int: 8, wis: 11, cha: 9 },
+        skills: { Stealth: 6, Survival: 2 },
+        gear: ['Hide Armor', 'Light Hammers (3)'],
+        senses: { darkvision: 60, passivePerception: 10 },
+        languages: { spoken: ['Common', 'Goblin'] },
         challengeRating: '1',
         xp: 200,
         proficiencyBonus: 2,
-        senses: 'Darkvision 60 ft., Passive Perception 10',
-        languages: 'Common, Goblin',
         traits: [
             {
                 name: 'Abduct',
@@ -142,12 +117,17 @@ const sampleMonsters: Monster[] = [
                 description:
                     'Melee Attack Roll: +4, reach 10 ft. Hit: 9 (2d6 + 2) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 12).',
             },
+            {
+                name: 'Light Hammer',
+                description:
+                    'Melee or Ranged Attack Roll: +4 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. or range 20/60 ft. Hit: 9 (3d4 + 2) Bludgeoning damage.',
+            },
         ],
     },
     {
         id: 'ogre',
         name: 'Ogre',
-        size: 'Large',
+        size: ['Large'],
         type: 'Giant',
         alignment: 'Chaotic Evil',
         armorClass: 11,
@@ -155,12 +135,12 @@ const sampleMonsters: Monster[] = [
         speed: { walk: 40 },
         initiative: -1,
         abilities: { str: 19, dex: 8, con: 16, int: 5, wis: 7, cha: 7 },
+        gear: ['Greatclub', 'Javelins (3)'],
+        senses: { darkvision: 60, passivePerception: 8 },
+        languages: { spoken: ['Common', 'Giant'] },
         challengeRating: '2',
         xp: 450,
         proficiencyBonus: 2,
-        senses: 'Darkvision 60 ft., Passive Perception 8',
-        languages: 'Common, Giant',
-        traits: [],
         actions: [
             {
                 name: 'Greatclub',
@@ -177,7 +157,7 @@ const sampleMonsters: Monster[] = [
     {
         id: 'owlbear',
         name: 'Owlbear',
-        size: 'Large',
+        size: ['Large'],
         type: 'Monstrosity',
         alignment: 'Unaligned',
         armorClass: 13,
@@ -185,12 +165,12 @@ const sampleMonsters: Monster[] = [
         speed: { walk: 40, climb: 40 },
         initiative: 1,
         abilities: { str: 20, dex: 12, con: 17, int: 3, wis: 12, cha: 7 },
+        skills: { Perception: 5 },
+        senses: { darkvision: 60, passivePerception: 15 },
+        languages: { spoken: [] },
         challengeRating: '3',
         xp: 700,
         proficiencyBonus: 2,
-        senses: 'Darkvision 60 ft., Passive Perception 15',
-        languages: 'None',
-        traits: [],
         actions: [
             {
                 name: 'Multiattack',
@@ -206,20 +186,23 @@ const sampleMonsters: Monster[] = [
     {
         id: 'young-red-dragon',
         name: 'Young Red Dragon',
-        size: 'Large',
-        type: 'Dragon (Chromatic)',
+        size: ['Large'],
+        type: 'Dragon',
+        tags: ['Chromatic'],
         alignment: 'Chaotic Evil',
         armorClass: 18,
         hitPoints: { average: 178, formula: '17d10 + 85' },
         speed: { walk: 40, climb: 40, fly: 80 },
         initiative: 4,
         abilities: { str: 23, dex: 10, con: 21, int: 14, wis: 11, cha: 19 },
+        savingThrows: { dex: 4, wis: 4 },
+        skills: { Perception: 8, Stealth: 4 },
+        immunities: { damage: ['Fire'] },
+        senses: { blindsight: 30, darkvision: 120, passivePerception: 18 },
+        languages: { spoken: ['Common', 'Draconic'] },
         challengeRating: '10',
         xp: 5900,
         proficiencyBonus: 4,
-        senses: 'Blindsight 30 ft., Darkvision 120 ft., Passive Perception 18',
-        languages: 'Common, Draconic',
-        traits: [],
         actions: [
             {
                 name: 'Multiattack',

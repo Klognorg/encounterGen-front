@@ -32,7 +32,9 @@ There is no test framework set up yet.
 - `index.ts` configures the store and derives `RootState`, `AppDispatch` and `AppStore` from it; register new slice reducers there.
 - Always use the typed hooks from `src/store/hooks.ts` (`useAppSelector`, `useAppDispatch`), never plain `useSelector`/`useDispatch`.
 - Slices live in `src/store/slices/`. Selectors are defined via the slice's `selectors` field; any selector that builds a new array/object must be memoized with `createSelector` (react-redux warns in dev otherwise).
-- `monstersSlice.ts` holds the `Monster` type (modeled on the 2024 stat block layout) and normalized sample data (`byId` / `allIds` / `selectedId`).
+- `monstersSlice.ts` holds normalized sample data (`byId` / `allIds` / `selectedId`).
+
+**Types (`src/types.ts`):** shared domain types live here, including `Monster` (modeled on the 2024 stat block layout) and its supporting unions (`Size`, `CreatureType`, `Alignment`, `Habitat`, `DamageType`, `Condition`, `Skill`, `ChallengeRating`, …). Add new app-wide types here, not in slices.
 
 ## Monster data and licensing
 
@@ -43,7 +45,7 @@ Monster stats must come from the SRD 5.2 (CC BY 4.0), whose attribution comment 
 `tsconfig.app.json` enables `verbatimModuleSyntax` and `erasableSyntaxOnly`:
 
 - Type-only imports must use `import type` (e.g. `import type { PayloadAction } from '@reduxjs/toolkit'`).
-- No `enum`s, namespaces or constructor parameter properties; use string-literal unions instead (see `Size` in `monstersSlice.ts`).
+- No `enum`s, namespaces or constructor parameter properties; use string-literal unions instead (see `Size` in `src/types.ts`).
 
 `noUnusedLocals` / `noUnusedParameters` are on, so unused code fails the build.
 
