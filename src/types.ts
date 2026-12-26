@@ -2,8 +2,8 @@
  * Shared domain types for the app.
  *
  * The Monster type mirrors the sections of a 2024 (5.5e) stat block, as laid out in the
- * System Reference Document 5.2.1 (CC BY 4.0). `habitat` is an app-specific addition
- * used as encounter-building criteria.
+ * System Reference Document 5.2.1 (CC BY 4.0). Monster habitats are app-specific tags kept
+ * in their own table (`habitatsById` in monstersSlice), not on the Monster itself.
  */
 
 // ---------------------------------------------------------------------------
@@ -54,7 +54,6 @@ export type Habitat =
     | 'Grassland'
     | 'Hill'
     | 'Mountain'
-    | 'Planar'
     | 'Swamp'
     | 'Underdark'
     | 'Underwater'
@@ -267,10 +266,6 @@ export interface Monster {
     bonusActions?: StatBlockEntry[]
     reactions?: StatBlockEntry[]
     legendaryActions?: LegendaryActions
-
-    // App-specific
-    /** Where the creature is found; a creature can have several habitats. */
-    habitat?: Habitat[]
 }
 
 // ---------------------------------------------------------------------------
@@ -278,6 +273,31 @@ export interface Monster {
 // ---------------------------------------------------------------------------
 
 export type EncounterDifficulty = 'Low' | 'Moderate' | 'High'
+
+/** A group of characters at the same level. */
+export interface PartyGroup {
+    /** Number of characters, 1–8. */
+    count: number
+    /** Character level, 1–20. */
+    level: number
+}
+
+/** Filters for the monster table on the encounter builder. */
+export interface MonsterFilters {
+    /** Name contains, case-insensitive. */
+    search: string
+    habitats: Habitat[]
+    types: CreatureType[]
+    alignments: Alignment[]
+    sizes: Size[]
+    /** Numeric CR bounds, inclusive (1/4 is 0.25). */
+    crMin: number
+    crMax: number
+    /** Hide monsters whose XP exceeds the remaining budget. */
+    fitsRemaining: boolean
+}
+
+export type GeneratorStyle = 'any' | 'single' | 'leaderMinions' | 'horde'
 
 export interface Encounter {
     id: number
@@ -292,4 +312,10 @@ export interface Encounter {
     notes?: string
     /** ISO 8601 timestamp. */
     createdAt: string
+    /** Party groups the encounter was built for (set by the encounter builder). */
+    party?: PartyGroup[]
+    /** XP budget at the time of saving. */
+    budget?: number
+    /** Monster table filters used while building. */
+    filters?: MonsterFilters
 }
