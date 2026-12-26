@@ -1,4 +1,5 @@
 import { createSelector, createSlice } from '@reduxjs/toolkit'
+import type { PayloadAction } from '@reduxjs/toolkit'
 import type { Encounter, Monster } from '../../types'
 import { sampleMonsters } from './monstersSlice'
 
@@ -73,16 +74,27 @@ const initialState: EncountersState = {
 const encountersSlice = createSlice({
     name: 'encounters',
     initialState,
-    reducers: {},
+    reducers: {
+        /** Stores a new encounter; its id must be unused (see `nextEncounterId`). */
+        encounterAdded(state, action: PayloadAction<Encounter>) {
+            const encounter = action.payload
+            state.byId[encounter.id] = encounter
+            state.allIds.push(encounter.id)
+        },
+    },
     selectors: {
         selectAllEncounters: createSelector(
             [(state: EncountersState) => state.allIds, (state: EncountersState) => state.byId],
             (ids, byId) => ids.map((id) => byId[id]),
         ),
         selectEncounterById: (state, id: number): Encounter | undefined => state.byId[id],
+        /** The id the next saved encounter gets, mirroring an auto-increment primary key. */
+        selectNextEncounterId: (state): number => Math.max(0, ...state.allIds) + 1,
     },
 })
 
-export const { selectAllEncounters, selectEncounterById } = encountersSlice.selectors
+export const { encounterAdded } = encountersSlice.actions
+export const { selectAllEncounters, selectEncounterById, selectNextEncounterId } =
+    encountersSlice.selectors
 
 export default encountersSlice.reducer

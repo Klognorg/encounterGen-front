@@ -1,6 +1,6 @@
 import { createSelector, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
-import type { Monster } from '../../types'
+import type { Habitat, Monster } from '../../types'
 
 /*
  * Sample stat blocks modeled on the 2024 (5.5e) stat block layout.
@@ -13,6 +13,11 @@ export interface MonstersState {
     byId: Record<number, Monster>
     allIds: number[]
     selectedId: number | null
+    /**
+     * The monster_habitats table: habitat tags per monster id. These tags are the
+     * project's own (not SRD data), kept apart from the stat blocks so they can be edited.
+     */
+    habitatsById: Record<number, Habitat[]>
 }
 
 export const sampleMonsters: Monster[] = [
@@ -222,10 +227,21 @@ export const sampleMonsters: Monster[] = [
     },
 ]
 
+/** Project-assigned habitat tags for the sample monsters, keyed by monster id. */
+const sampleMonsterHabitats: Record<number, Habitat[]> = {
+    1: ['Forest', 'Hill', 'Underdark'],
+    2: ['Underdark', 'Urban'],
+    3: ['Forest', 'Hill', 'Underdark'],
+    4: ['Forest', 'Grassland', 'Hill', 'Mountain', 'Swamp'],
+    5: ['Forest', 'Hill', 'Mountain'],
+    6: ['Hill', 'Mountain'],
+}
+
 const initialState: MonstersState = {
     byId: Object.fromEntries(sampleMonsters.map((m) => [m.id, m])),
     allIds: sampleMonsters.map((m) => m.id),
     selectedId: null,
+    habitatsById: sampleMonsterHabitats,
 }
 
 const monstersSlice = createSlice({
@@ -244,14 +260,20 @@ const monstersSlice = createSlice({
             (ids, byId) => ids.map((id) => byId[id]),
         ),
         selectMonsterById: (state, id: number): Monster | undefined => state.byId[id],
+        selectMonsterHabitats: (state) => state.habitatsById,
         selectSelectedMonster: (state): Monster | null =>
             state.selectedId !== null ? (state.byId[state.selectedId] ?? null) : null,
     },
 })
 
 export const { monsterSelected } = monstersSlice.actions
-export const { selectMonsterIds, selectAllMonsters, selectMonsterById, selectSelectedMonster } =
-    monstersSlice.selectors
+export const {
+    selectMonsterIds,
+    selectAllMonsters,
+    selectMonsterById,
+    selectMonsterHabitats,
+    selectSelectedMonster,
+} = monstersSlice.selectors
 
 export const abilityModifier = (score: number): number => Math.floor((score - 10) / 2)
 
